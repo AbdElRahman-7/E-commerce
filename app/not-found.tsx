@@ -50,7 +50,7 @@ export default function NotFound() {
         </Box>
 
         <Typography variant="h3" sx={{ mb: 4, maxWidth: 400, fontSize: { xs: "1.8rem", md: "3rem" } }}>
-          Looks like you've got lost...
+          Looks like you&apos;ve got lost...
         </Typography>
 
         <Button
