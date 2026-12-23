@@ -60,7 +60,6 @@ export default function InboxPage() {
     addLabelOpen,
     newLabelName,
     newLabelColor,
-    page,
     filteredEmails,
     pagedEmails,
     totalPages,

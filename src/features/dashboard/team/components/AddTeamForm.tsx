@@ -8,7 +8,6 @@ import {
   MenuItem,
   Paper,
   TextField,
-  Typography,
 } from "@mui/material";
 import CloudUploadOutlinedIcon from "@mui/icons-material/CloudUploadOutlined";
 

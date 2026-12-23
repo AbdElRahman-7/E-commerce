@@ -3,11 +3,9 @@ import AddIcon from "@mui/icons-material/Add";
 import TeamCard from "../components/TeamCard";
 import { members } from "../constants/members";
 import { Box, Button, Grid, Typography } from "@mui/material";
-import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 export default function TeamPage() {
-  const [showTeam, setShowTeam] = useState(false);
   const route = useRouter();
   return (
     <Box>

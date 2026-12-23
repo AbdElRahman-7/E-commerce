@@ -28,7 +28,7 @@
     "material-ui-popup-state": "^5.3.7",
     "mongodb": "^7.2.0",
     "mongoose": "^9.6.3",
-    "next": "16.2.6",
+    "next": "^16.5.3",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "react-redux": "^9.3.0",
@@ -43,7 +43,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.2.6",
+    "eslint-config-next": "^16.5.3",
     "typescript": "^6.0.3"
   }
 }

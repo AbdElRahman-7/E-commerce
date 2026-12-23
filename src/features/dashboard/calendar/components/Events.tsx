@@ -10,13 +10,10 @@ import {
   Stack,
 } from "@mui/material";
 import { events } from "../constants/events.data";
-import { useState } from "react";
 import AddIcon from "@mui/icons-material/Add";
 import { useRouter } from "next/navigation";
-import { AddEvent } from "./AddEvent";
 
 export const Events = () => {
-  const [showEvent, setShowEvent] = useState(false);
   const router = useRouter();
 
   return (
@@ -29,7 +26,6 @@ export const Events = () => {
         >
           Add New Contact
         </Button>
-        {showEvent && <AddEvent />}
 
         <Typography sx={{ mt: 3, mb: 2 }}>You are going to</Typography>
         {events.map((event) => (
