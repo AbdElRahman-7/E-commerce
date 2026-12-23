@@ -1,5 +1,8 @@
 # E-commerce Admin Dashboard
 
+[![CI](https://github.com/AbdElRahman-7/E-commerce/actions/workflows/ci.yml/badge.svg)](https://github.com/AbdElRahman-7/E-commerce/actions/workflows/ci.yml)
+
+
 A full-stack administration dashboard for managing the core operations of an online store. Built with Next.js, React, and TypeScript, with a feature-oriented source layout.
 
 ## Project overview
