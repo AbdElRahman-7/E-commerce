@@ -5,8 +5,6 @@ import {
   initialEmails,
   initialLabels,
   ROWS_PER_PAGE,
-  sidebarItems,
-  colorMap,
 } from "../constant/inbox.constants";
 import { defaultLabelColors } from "../constant/inboxConfig";
 
@@ -100,7 +98,11 @@ export function useInbox() {
   const toggleLabelFilter = (labelName: string) => {
     setActiveLabels((prev) => {
       const next = new Set(prev);
-      next.has(labelName) ? next.delete(labelName) : next.add(labelName);
+      if (next.has(labelName)) {
+        next.delete(labelName);
+      } else {
+        next.add(labelName);
+      }
       return next;
     });
     setPage(1);
