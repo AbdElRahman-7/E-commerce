@@ -132,7 +132,7 @@ export const Login = () => {
                   variant="body2"
                   sx={{ color: "text.secondary", fontSize: "15px" }}
                 >
-                  Don't have an Account?
+                  Don&apos;t have an Account?
                   <Link
                     component={NextLink}
                     href="/register"
