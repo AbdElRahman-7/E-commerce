@@ -47,7 +47,7 @@ export async function register(_prevState: unknown, formData: FormData) {
     return { error: "The password must be at least 6 characters long." };
   }
 
-  redirect("/dashboard");
+  return { error: "Account registration is not available in this demo yet." };
 }
 
 export async function logout() {
