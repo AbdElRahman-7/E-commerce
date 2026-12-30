@@ -2,17 +2,27 @@ import { GridColDef } from "@mui/x-data-grid";
 import { Avatar } from "@mui/material";
 import ProductActions from "./ProductActions";
 import ProductColors from "./productColors";
+import type { CatalogProduct } from "@/features/admin/products/constants/catalog";
+
+type ColumnHandlers = {
+  onEdit: (product: CatalogProduct) => void;
+  onDelete: (product: CatalogProduct) => void;
+};
 
 
-export const columns: GridColDef[] = [
+export const getColumns = ({
+  onEdit,
+  onDelete,
+}: ColumnHandlers): GridColDef<CatalogProduct>[] => [
   {
-    field: "image",
+    field: "img",
     headerName: "Image",
     width: 100,
     sortable: false,
     renderCell: (params) => (
       <Avatar
-        src={params.row.image}
+        src={params.row.img}
+        alt={params.row.name}
         variant="rounded"
       />
     ),
@@ -22,11 +32,12 @@ export const columns: GridColDef[] = [
     field: "name",
     headerName: "Product Name",
     flex: 1,
+    minWidth: 180,
   },
 
   {
-    field: "category",
-    headerName: "Category",
+    field: "type",
+    headerName: "Type",
     width: 150,
   },
 
@@ -38,8 +49,8 @@ export const columns: GridColDef[] = [
   },
 
   {
-    field: "pieces",
-    headerName: "Piece",
+    field: "stock",
+    headerName: "Stock",
     width: 100,
   },
 
@@ -50,7 +61,7 @@ export const columns: GridColDef[] = [
     sortable: false,
     renderCell: (params) => (
       <ProductColors
-        colors={params.row.colors}
+        colors={params.row.colorCode ? [params.row.colorCode] : []}
       />
     ),
   },
@@ -60,6 +71,12 @@ export const columns: GridColDef[] = [
     headerName: "Action",
     width: 140,
     sortable: false,
-    renderCell: () => <ProductActions />,
+    renderCell: (params) => (
+      <ProductActions
+        name={params.row.name}
+        onEdit={() => onEdit(params.row)}
+        onDelete={() => onDelete(params.row)}
+      />
+    ),
   },
 ];

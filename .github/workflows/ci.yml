@@ -18,6 +18,11 @@ jobs:
   validate:
     name: Lint, test, audit, and build
     runs-on: ubuntu-latest
+    services:
+      mongodb:
+        image: mongo:8
+        ports:
+          - 27017:27017
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -32,6 +37,8 @@ jobs:
         run: npm run lint
       - name: Run tests
         run: npm test
+        env:
+          TEST_MONGODB_URI: mongodb://127.0.0.1:27017
       - name: Audit dependencies
         run: npm audit --audit-level=moderate
       - name: Build application

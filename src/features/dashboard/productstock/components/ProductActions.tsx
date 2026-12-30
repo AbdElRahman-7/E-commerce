@@ -3,7 +3,17 @@ import { Box, IconButton } from "@mui/material";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
 
-export default function ProductActions() {
+type ProductActionsProps = {
+  name: string;
+  onEdit: () => void;
+  onDelete: () => void;
+};
+
+export default function ProductActions({
+  name,
+  onEdit,
+  onDelete,
+}: ProductActionsProps) {
   return (
   
 
@@ -19,6 +29,8 @@ export default function ProductActions() {
   }}
 >
   <IconButton
+    aria-label={`Edit ${name}`}
+    onClick={onEdit}
     size="small"
     sx={{
       borderRadius: 0,
@@ -35,6 +47,8 @@ export default function ProductActions() {
   </IconButton>
 
   <IconButton
+    aria-label={`Delete ${name}`}
+    onClick={onDelete}
     size="small"
     sx={{
       borderRadius: 0,

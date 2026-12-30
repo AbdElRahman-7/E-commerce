@@ -4,11 +4,17 @@ import * as React from "react";
 import { Box, Typography, Button, IconButton } from "@mui/material";
 import ArrowForwardIosIcon from "@mui/icons-material/ArrowForwardIos";
 import ArrowBackIosNewIcon from "@mui/icons-material/ArrowBackIosNew";
-import { newProducts } from "../constants/data";
+import type { CatalogProduct } from "../constants/catalog";
+import { toCardProduct } from "../utils/toCardProduct";
 import Link from "next/link";
 import { CardProducts } from "@/shared/components/Products/card/CardProducts";
 
-export default function NewProducts() {
+export default function NewProducts({
+  products,
+}: {
+  products: CatalogProduct[];
+}) {
+  const newProducts = products.filter((product) => product.tags.includes("new"));
   const sliderRef = React.useRef<HTMLDivElement>(null);
 
   const scroll = (direction: "left" | "right") => {
@@ -94,8 +100,11 @@ export default function NewProducts() {
           },
         }}
       >
-        {newProducts.map((newproduct) => (
-          <CardProducts key={newproduct.id} product={newproduct} />
+        {newProducts.map((product) => (
+          <CardProducts
+            key={product.id}
+            product={{ ...toCardProduct(product), variants: undefined }}
+          />
         ))}
       </Box>
 

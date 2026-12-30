@@ -9,12 +9,16 @@ export async function proxy(request: NextRequest) {
   const isPublicRoute = publicRoutes.has(path);
   const session = await decrypt(request.cookies.get("session")?.value);
 
-  if (isProtectedRoute && !session?.userId) {
-    return NextResponse.redirect(new URL("/login", request.url));
+  const isAdmin = session?.role === "admin";
+
+  if (isProtectedRoute && !isAdmin) {
+    const destination = session?.userId ? "/" : "/login";
+    return NextResponse.redirect(new URL(destination, request.url));
   }
 
   if (isPublicRoute && session?.userId) {
-    return NextResponse.redirect(new URL("/dashboard", request.url));
+    const destination = isAdmin ? "/dashboard" : "/";
+    return NextResponse.redirect(new URL(destination, request.url));
   }
 
   return NextResponse.next();

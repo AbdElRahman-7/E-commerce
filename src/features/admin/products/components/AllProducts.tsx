@@ -9,30 +9,31 @@ import {
   ToggleButtonGroup,
 } from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import { collections } from "../constants/collections";
+import type { CatalogProduct } from "../constants/catalog";
+import { toCardProduct } from "../utils/toCardProduct";
 import { CardProducts } from "@/shared/components/Products/card/CardProducts";
 
-export default function AllProducts() {
+export default function AllProducts({
+  products: allProducts,
+}: {
+  products: CatalogProduct[];
+}) {
   const [count, setCount] = React.useState(4);
   const [category, setCategory] = React.useState("ALL");
   const [sortType, setSortType] = React.useState("");
 
-  let products = collections;
+  let products = allProducts;
 
   if (category !== "ALL") {
     products = products.filter((item) => item.tags.includes(category));
   }
 
   if (sortType === "low") {
-    products = [...products].sort(
-      (a, b) => Number(a.price) - Number(b.price)
-    );
+    products = [...products].sort((a, b) => a.price - b.price);
   }
 
   if (sortType === "high") {
-    products = [...products].sort(
-      (a, b) => Number(b.price) - Number(a.price)
-    );
+    products = [...products].sort((a, b) => b.price - a.price);
   }
 
   const showProducts = products.slice(0, count);
@@ -210,7 +211,7 @@ export default function AllProducts() {
         }}
       >
         {showProducts.map((item) => (
-          <CardProducts key={item.id} product={item} />
+          <CardProducts key={item.id} product={toCardProduct(item)} />
         ))}
       </Box>
 

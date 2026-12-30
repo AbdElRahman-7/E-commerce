@@ -1,6 +1,5 @@
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { decrypt } from "@/lib/session";
+import { isAdmin } from "@/lib/admin";
 import DashboardWrapper from "./DashboardWrapper";
 
 export default async function DashboardLayout({
@@ -8,18 +7,9 @@ export default async function DashboardLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  
-  const cookieStore = await cookies();
-  const cookie = cookieStore.get("session")?.value;
-  const session = await decrypt(cookie);
-
-  if (!session?.userId) {
-    redirect("/login");
+  if (!(await isAdmin())) {
+    redirect("/");
   }
 
-  return (
-    <DashboardWrapper>
-      {children}
-    </DashboardWrapper>
-  );
+  return <DashboardWrapper>{children}</DashboardWrapper>;
 }

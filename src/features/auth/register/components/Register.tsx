@@ -13,6 +13,7 @@ import {
   Link as MuiLink,
 } from "@mui/material";
 import {register} from '@/actions/auth';
+import { submitWithoutReset } from "@/shared/utils/submitWithoutReset";
 
 export const Register = () => {
   const [state, formAction, isPending] = useActionState(register, null);
@@ -50,7 +51,11 @@ export const Register = () => {
             Sign up to get started
           </Typography>
           
-          <Box component="form" action={formAction}>
+          <Box
+            component="form"
+            action={formAction}
+            onSubmit={submitWithoutReset(formAction)}
+          >
             <Stack spacing={3}>
               
               <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}>

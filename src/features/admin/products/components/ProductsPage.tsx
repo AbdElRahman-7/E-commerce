@@ -11,13 +11,18 @@ import {
 } from "@mui/material";
 import Link from "next/link";
 import SearchIcon from "@mui/icons-material/Search";
-import { productsData, categories } from "../constants/data";
+import { categories } from "../constants/data";
+import type { CatalogProduct } from "../constants/catalog";
 import { useProductsFilter } from "../hooks/useProductsFilter";
 import { toCategorySlug } from "../utils/filterProducts";
 
-export default function ProductsAdmin() {
+export default function ProductsAdmin({
+  products,
+}: {
+  products: CatalogProduct[];
+}) {
   const { categoryFilter, searchQuery, setSearchQuery, filteredProducts } =
-    useProductsFilter(productsData);
+    useProductsFilter(products);
 
   return (
     <Box sx={{ p: { xs: 1.5, sm: 2, md: 4 }, width: "100%", maxWidth: "100%" }}>
