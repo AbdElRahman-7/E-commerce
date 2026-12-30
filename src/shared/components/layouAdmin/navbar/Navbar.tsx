@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import {
   AppBar,
   Toolbar,
@@ -17,9 +17,11 @@ import PersonIcon from "@mui/icons-material/Person";
 import ShoppingBagOutlinedIcon from "@mui/icons-material/ShoppingBagOutlined";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { logout } from "@/actions/auth";
 
 type NavbarProps = {
   setOpenSidebar: React.Dispatch<React.SetStateAction<boolean>>;
+  isAuthenticated: boolean;
 };
 
 const mainmenus = [
@@ -61,12 +63,14 @@ const BackArrowIcon = () => (
   </svg>
 );
 
-export default function Navbar({ setOpenSidebar }: NavbarProps) {
+export default function Navbar({ setOpenSidebar, isAuthenticated }: NavbarProps) {
   const router = useRouter();
   const pathname = usePathname();
   const isHomePage = pathname === "/";
   const [profileMenuAnchor, setProfileMenuAnchor] =
     useState<null | HTMLElement>(null);
+
+  const [isLoggingOut, startLogout] = useTransition();
 
   const handleBack = () => {
     if (window.history.length > 1) {
@@ -268,25 +272,45 @@ export default function Navbar({ setOpenSidebar }: NavbarProps) {
               },
             }}
           >
-            <MenuItem
-              component={Link}
-              href="/dashboard/settings"
-              onClick={() => setProfileMenuAnchor(null)}
-            >
-              Profile
-            </MenuItem>
-
-            <MenuItem
-              component={Link}
-              href="/dashboard"
-              onClick={() => setProfileMenuAnchor(null)}
-            >
-              My account
-            </MenuItem>
-
-            <MenuItem onClick={() => setProfileMenuAnchor(null)}>
-              Logout
-            </MenuItem>
+            {isAuthenticated
+              ? [
+                  <MenuItem
+                    key="profile"
+                    component={Link}
+                    href="/dashboard/settings"
+                    onClick={() => setProfileMenuAnchor(null)}
+                  >
+                    Profile
+                  </MenuItem>,
+                  <MenuItem
+                    key="account"
+                    component={Link}
+                    href="/dashboard"
+                    onClick={() => setProfileMenuAnchor(null)}
+                  >
+                    My account
+                  </MenuItem>,
+                  <MenuItem
+                    key="logout"
+                    onClick={() => {
+                      setProfileMenuAnchor(null);
+                      startLogout(() => logout());
+                    }}
+                    disabled={isLoggingOut}
+                  >
+                    Logout
+                  </MenuItem>,
+                ]
+              : [
+                  <MenuItem
+                    key="login"
+                    component={Link}
+                    href="/login"
+                    onClick={() => setProfileMenuAnchor(null)}
+                  >
+                    Login
+                  </MenuItem>,
+                ]}
           </Menu>
         </Box>
       </Toolbar>

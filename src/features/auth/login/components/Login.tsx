@@ -83,15 +83,6 @@ export const Login = () => {
                   >
                     Password
                   </label>
-
-                  <Link
-                    component={NextLink}
-                    href="/forgot-password"
-                    underline="hover"
-                    sx={{ fontSize: "14px", fontWeight: 500 }}
-                  >
-                    Forgot password?
-                  </Link>
                 </Box>
 
                 <TextField
@@ -132,7 +123,7 @@ export const Login = () => {
                   variant="body2"
                   sx={{ color: "text.secondary", fontSize: "15px" }}
                 >
-                  Don&apos;t have an Account?
+                  Don&apos;t have an account?{" "}
                   <Link
                     component={NextLink}
                     href="/register"

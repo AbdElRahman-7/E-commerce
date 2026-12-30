@@ -1,4 +1,4 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
 export interface Product {
   id: string;
@@ -19,6 +19,9 @@ const wishlistSlice = createSlice({
   name: 'wishlist',
   initialState,
   reducers: {
+    hydrateWishlist: (state, action: PayloadAction<Product[]>) => {
+      state.items = action.payload;
+    },
     toggleWishlistItem: (state, action: PayloadAction<Product>) => {
       const existingIndex = state.items.findIndex(item => item.id === action.payload.id);
       
@@ -31,5 +34,5 @@ const wishlistSlice = createSlice({
   },
 });
 
-export const { toggleWishlistItem } = wishlistSlice.actions;
+export const { hydrateWishlist, toggleWishlistItem } = wishlistSlice.actions;
 export default wishlistSlice.reducer;

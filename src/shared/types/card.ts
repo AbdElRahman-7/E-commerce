@@ -1,10 +1,10 @@
 export interface CardProductsProps {
   product: {
-    id: string | number;
+    id: string;
     img: string;
     title: string;
     categories?: string;
     variants?: number;
-    price: string | number;
+    price: number;
   };
 }

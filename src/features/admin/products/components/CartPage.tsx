@@ -4,7 +4,11 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useSelector, useDispatch } from "react-redux";
 import { RootState } from "../../../../store";
-import { removeFromCart, updateQuantity } from "../../../../store/cartSlice";
+import {
+  getCartTotals,
+  removeFromCart,
+  updateQuantity,
+} from "../../../../store/cartSlice";
 import {
   Box,
   Typography,
@@ -27,12 +31,7 @@ export default function CartPage() {
   const cartItems = useSelector((state: RootState) => state.cart.items);
   const dispatch = useDispatch();
 
-  const subtotal = cartItems.reduce(
-    (acc, item) => acc + item.product.price * item.quantity,
-    0,
-  );
-  const shippingCost = subtotal > 0 ? 10 : 0;
-  const total = subtotal + shippingCost;
+  const { subtotal, shipping, total } = getCartTotals(cartItems);
 
   return (
     <Box sx={{ p: { xs: 1.5, sm: 2, md: 5 }, maxWidth: "1200px", margin: "0 auto", width: "100%" }}>
@@ -83,7 +82,7 @@ export default function CartPage() {
             <Box sx={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
               {cartItems.map((item) => (
                 <Box
-                  key={item.product.id}
+                  key={item.key}
                   sx={{
                     display: "flex",
                     gap: 2,
@@ -173,21 +172,21 @@ export default function CartPage() {
                   >
                     <IconButton
                       size="small"
-                      onClick={() => dispatch(removeFromCart(item.product.id))}
+                      onClick={() => dispatch(removeFromCart(item.key))}
                       sx={{ color: "#6B7280", "&:hover": { color: "#d32f2f" } }}
                     >
                       <CloseIcon fontSize="small" />
                     </IconButton>
 
                     <Typography sx={{ fontSize: "14px", fontWeight: 800 }}>
-                      L
+                      {item.size}
                     </Typography>
 
                     <Box
                       sx={{
                         width: "20px",
                         height: "20px",
-                        backgroundColor: "#1A1A1A",
+                        backgroundColor: item.color,
                         border: "1px solid #E5E7EB",
                       }}
                     />
@@ -206,7 +205,7 @@ export default function CartPage() {
                         onClick={() =>
                           dispatch(
                             updateQuantity({
-                              id: item.product.id,
+                              key: item.key,
                               quantity: item.quantity + 1,
                             }),
                           )
@@ -231,7 +230,7 @@ export default function CartPage() {
                         onClick={() =>
                           dispatch(
                             updateQuantity({
-                              id: item.product.id,
+                              key: item.key,
                               quantity: Math.max(1, item.quantity - 1),
                             }),
                           )
@@ -297,7 +296,7 @@ export default function CartPage() {
                   Shipping
                 </Typography>
                 <Typography sx={{ fontSize: "14px", fontWeight: 800 }}>
-                  ${shippingCost.toFixed(2)}
+                  ${shipping.toFixed(2)}
                 </Typography>
               </Box>
             </Box>

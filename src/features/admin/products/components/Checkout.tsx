@@ -16,15 +16,12 @@ import ArrowRightAltIcon from "@mui/icons-material/ArrowRightAlt";
 import Link from "next/link";
 import { useSelector } from "react-redux";
 import { RootState } from "@/store";
+import { getCartTotals } from "@/store/cartSlice";
 
 export default function Checkout() {
   const cartItems = useSelector((state: RootState) => state.cart.items);
 
-  const subtotal = cartItems.reduce(
-    (acc, item) => acc + item.product.price * item.quantity,
-    0,
-  );
-  const total = subtotal;
+  const { subtotal, shipping, total } = getCartTotals(cartItems);
 
   const inputStyles = {
     "& .MuiOutlinedInput-root": {
@@ -141,8 +138,8 @@ export default function Checkout() {
               </Typography>
             ) : (
               <Box sx={{ display: "flex", flexDirection: "column", gap: 3, mb: 4 }}>
-                {cartItems.map(({ product, quantity }) => (
-                  <Box key={product.id} sx={{ display: "flex", gap: 2 }}>
+                {cartItems.map(({ key, product, size, quantity }) => (
+                  <Box key={key} sx={{ display: "flex", gap: 2 }}>
                     <Box
                       component="img"
                       src={product.imageUrl}
@@ -154,6 +151,7 @@ export default function Checkout() {
                       <Box sx={{ display: "flex", justifyContent: "space-between" }}>
                         <Box>
                           <Typography sx={{ fontSize: "13px", fontWeight: 600, color: "#000" }}>{product.name}</Typography>
+                          <Typography sx={{ fontSize: "12px", color: "#6B7280" }}>Size {size}</Typography>
                         </Box>
                         <Link href="/cart" style={{ textDecoration: "none" }}>
                           <Typography sx={{ fontSize: "12px", fontWeight: 600, cursor: "pointer", textDecoration: "underline", color: "#000", "&:hover": { color: "#6B7280" } }}>
@@ -181,7 +179,7 @@ export default function Checkout() {
               </Box>
               <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <Typography sx={{ fontSize: "13px", fontWeight: 600 }}>Shipping</Typography>
-                <Typography sx={{ fontSize: "11px", color: "#6B7280" }}>Calculated at next step</Typography>
+                <Typography sx={{ fontSize: "14px", fontWeight: 800 }}>${shipping.toFixed(2)}</Typography>
               </Box>
             </Box>
 

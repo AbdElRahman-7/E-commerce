@@ -46,18 +46,25 @@ export default function SingleProductPage({ product }: Props) {
   const activeImg = allImages[activeImgIndex];
   const [selectedColor, setSelectedColor] = useState(defaultColors[0].hex);
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
-  const wished = wishlistItems.some((item) => item.id === String(product.id));
+  const [sizeError, setSizeError] = useState(false);
+  const wished = wishlistItems.some((item) => item.id === product.id);
 
   const handleAddToCart = () => {
-    const numericPrice =
-      Number(String(product.price).replace(/[^\d.]/g, "")) || 0;
+    if (!selectedSize) {
+      setSizeError(true);
+      return;
+    }
 
     dispatch(
       addToCart({
-        id: String(product.id),
-        name: product.title,
-        price: numericPrice,
-        imageUrl: activeImg,
+        product: {
+          id: product.id,
+          name: product.title,
+          price: product.price,
+          imageUrl: product.img,
+        },
+        size: selectedSize,
+        color: selectedColor,
       }),
     );
 
@@ -65,15 +72,12 @@ export default function SingleProductPage({ product }: Props) {
   };
 
   const handleWishlistClick = () => {
-    const numericPrice =
-      Number(String(product.price).replace(/[^\d.]/g, "")) || 0;
-
     dispatch(
       toggleWishlistItem({
-        id: String(product.id),
+        id: product.id,
         name: product.title,
-        price: numericPrice,
-        imageUrl: activeImg,
+        price: product.price,
+        imageUrl: product.img,
       }),
     );
   };
@@ -251,7 +255,11 @@ export default function SingleProductPage({ product }: Props) {
           <ToggleButtonGroup
             value={selectedSize}
             exclusive
-            onChange={(_, val) => val && setSelectedSize(val)}
+            onChange={(_, val) => {
+              if (!val) return;
+              setSelectedSize(val);
+              setSizeError(false);
+            }}
             sx={{ flexWrap: "wrap", gap: 1, mb: 1 }}
           >
             {defaultSizes.map((defaultSize) => (
@@ -279,6 +287,16 @@ export default function SingleProductPage({ product }: Props) {
               </ToggleButton>
             ))}
           </ToggleButtonGroup>
+
+          {sizeError && (
+            <Typography
+              role="alert"
+              variant="body2"
+              sx={{ color: "#E53935", mb: 1 }}
+            >
+              Please select a size.
+            </Typography>
+          )}
 
           <Box sx={{ display: "flex", gap: 2, mb: 3 }}>
             <Typography

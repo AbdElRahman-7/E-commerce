@@ -1,7 +1,5 @@
 import { notFound } from "next/navigation";
-import { Newproducts } from "@/features/admin/products/constants/data";
-import { productsData } from "@/features/admin/products/constants/data";
-import { collections } from "@/features/admin/products/constants/collections";
+import { catalog } from "@/features/admin/products/constants/catalog";
 import SingleProductPage from "@/features/admin/products/components/SingleProductPage";
 
 interface Props {
@@ -10,21 +8,21 @@ interface Props {
 
 export default async function Page({ params }: Props) {
   const { id } = await params;
-  const normalizedProductsData = productsData.map((item) => ({
-    id: item.id,
-    title: item.name,
-    categories: item.type,
-    price: String(item.price),
-    img: item.img,
-  }));
-
-  const product = [...Newproducts, ...collections, ...normalizedProductsData].find(
-    (product) => String(product.id) === id,
-  );
+  const product = catalog.find((item) => item.id === id);
 
   if (!product) {
     notFound();
   }
 
-  return <SingleProductPage product={product} />;
+  return (
+    <SingleProductPage
+      product={{
+        id: product.id,
+        title: product.name,
+        categories: product.type,
+        price: product.price,
+        img: product.img,
+      }}
+    />
+  );
 }
