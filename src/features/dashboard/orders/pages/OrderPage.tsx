@@ -1,39 +1,22 @@
-"use client";
+import { Alert } from "@mui/material";
+import { isAdmin } from "@/lib/admin";
+import { listOrders } from "@/server/order.repository";
+import OrdersView from "../components/OrdersView";
 
-import { useState } from "react";
-import OrderFilters from "../components/OrderFilters";
-import OrdersTable from "../components/OrdersTable";
-import { Box } from "@mui/material";
+/** Orders hold customer details, so the role is checked again in the database. */
+async function loadOrders() {
+  try {
+    if (!(await isAdmin())) return { error: "You need an admin account to see orders." };
+    return { orders: await listOrders() };
+  } catch (error) {
+    console.error("Could not load orders:", error);
+    return {
+      error: "Orders could not be loaded. Check the database connection and refresh the page.",
+    };
+  }
+}
 
-export default function OrdersPage() {
-  const [statusFilter, setStatusFilter] = useState<string[]>([]);
-  const [typeFilter, setTypeFilter] = useState<string[]>([]);
-  const [dateFilter, setDateFilter] = useState<string | null>(null);
-  
-const resetFilters = () => {
-  setStatusFilter([]);
-  setTypeFilter([]);
-  setDateFilter(null);
-};
-  return (
-    <>
-    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-      <h1>Order List</h1>
-    </Box>
-      <OrderFilters
-        statusFilter={statusFilter}
-        setStatusFilter={setStatusFilter}
-        typeFilter={typeFilter}
-        setTypeFilter={setTypeFilter}
-        dateFilter={dateFilter}
-        setDateFilter={setDateFilter}
-        resetFilters={resetFilters}
-      />
-      <OrdersTable
-        statusFilter={statusFilter}
-        typeFilter={typeFilter}
-        dateFilter={dateFilter}
-      />
-    </>
-  );
+export default async function OrderPage() {
+  const { orders, error } = await loadOrders();
+  return orders ? <OrdersView orders={orders} /> : <Alert severity="error">{error}</Alert>;
 }

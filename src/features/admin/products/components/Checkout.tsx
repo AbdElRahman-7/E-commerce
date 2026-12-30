@@ -1,38 +1,92 @@
 "use client";
 
-import * as React from "react";
+import { useActionState, useEffect, useState } from "react";
 import {
+  Alert,
   Box,
-  Typography,
-  Grid,
-  TextField,
   Button,
   Divider,
+  Grid,
   MenuItem,
-  Select,
+  TextField,
+  Typography,
+  type TextFieldProps,
 } from "@mui/material";
 import EastIcon from "@mui/icons-material/East";
 import ArrowRightAltIcon from "@mui/icons-material/ArrowRightAlt";
+import { nanoid } from "@reduxjs/toolkit";
 import Link from "next/link";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { placeOrderAction } from "@/actions/orders";
+import { shippingCountries } from "@/shared/constants/orders";
+import { submitWithoutReset } from "@/shared/utils/submitWithoutReset";
 import { RootState } from "@/store";
-import { getCartTotals } from "@/store/cartSlice";
+import { clearCart, getCartTotals, updatePrices } from "@/store/cartSlice";
+
+const fieldStyles = {
+  "& .MuiOutlinedInput-root": {
+    borderRadius: 0,
+    "& fieldset": { borderColor: "#E5E7EB" },
+    "&:hover fieldset": { borderColor: "#000" },
+    "&.Mui-focused fieldset": { borderColor: "#000", borderWidth: "1px" },
+  },
+  "& .MuiInputBase-input": { fontSize: "14px", color: "#000" },
+};
+
+const CheckoutField = (props: TextFieldProps) => (
+  <TextField fullWidth required size="small" sx={fieldStyles} {...props} />
+);
+
+function OrderConfirmation({ number, total }: { number: string; total: number }) {
+  return (
+    <Box role="status" sx={{ px: 2, py: { xs: 8, md: 12 }, textAlign: "center" }}>
+      <Typography variant="h3" component="h1" sx={{ fontWeight: 900, mb: 2 }}>
+        ORDER PLACED
+      </Typography>
+      <Typography sx={{ mb: 1 }}>
+        Your order number is <strong>{number}</strong>. Keep it for any questions.
+      </Typography>
+      <Typography sx={{ color: "#6B7280", mb: 4 }}>
+        You will pay ${total.toFixed(2)} in cash on delivery.
+      </Typography>
+      <Link href="/products">Continue shopping</Link>
+    </Box>
+  );
+}
 
 export default function Checkout() {
   const cartItems = useSelector((state: RootState) => state.cart.items);
 
+  const dispatch = useDispatch();
+  // One id per visit to this page, so a repeated request cannot create a second order.
+  const [checkoutId] = useState(() => nanoid(24));
+  const [state, formAction, isPending] = useActionState(placeOrderAction, null);
+
   const { subtotal, shipping, total } = getCartTotals(cartItems);
 
-  const inputStyles = {
-    "& .MuiOutlinedInput-root": {
-      borderRadius: 0,
-      backgroundColor: "transparent",
-      "& fieldset": { borderColor: "#E5E7EB" },
-      "&:hover fieldset": { borderColor: "#000" },
-      "&.Mui-focused fieldset": { borderColor: "#000", borderWidth: "1px" },
-    },
-    "& .MuiInputBase-input": { fontSize: "14px", py: 1.5, color: "#000" },
+  const submitOrder = (formData: FormData) => {
+    formData.set("checkoutId", checkoutId);
+    formData.set("expectedTotal", String(total));
+    formData.set(
+      "items",
+      JSON.stringify(
+        cartItems.map(({ product, size, color, quantity }) => ({
+          productId: product.id,
+          size,
+          color,
+          quantity,
+        })),
+      ),
+    );
+    formAction(formData);
   };
+
+  useEffect(() => {
+    if (state?.order) dispatch(clearCart());
+    if (state?.prices) dispatch(updatePrices(state.prices));
+  }, [state, dispatch]);
+
+  if (state?.order) return <OrderConfirmation {...state.order} />;
 
   return (
     <Box sx={{ p: { xs: 1.5, sm: 2, md: 5 }, maxWidth: "1200px", margin: "0 auto", width: "100%" }}>
@@ -45,71 +99,83 @@ export default function Checkout() {
       </Box>
 
       
-      <Typography variant="h3" sx={{ fontWeight: 900, color: "#000", mb: 3, letterSpacing: "-1px" }}>
+      <Typography variant="h3" sx={{ fontWeight: 900, color: "#000", mb: 6, letterSpacing: "-1px" }}>
         CHECKOUT
       </Typography>
 
-      <Box sx={{ display: "flex", gap: 3, mb: 6 }}>
-        <Typography sx={{ fontSize: "13px", fontWeight: 800, color: "#000" }}>INFORMATION</Typography>
-        <Typography sx={{ fontSize: "13px", fontWeight: 600, color: "#9CA3AF" }}>SHIPPING</Typography>
-        <Typography sx={{ fontSize: "13px", fontWeight: 600, color: "#9CA3AF" }}>PAYMENT</Typography>
-      </Box>
-
-      
       <Grid container spacing={8}>
-        
-         <Grid size={{ xs: 12, md: 7 }}>
-          
-                    <Typography sx={{ fontSize: "13px", fontWeight: 800, mb: 2 }}>CONTACT INFO</Typography>
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 2, mb: 5 }}>
-            <TextField fullWidth placeholder="Email" sx={inputStyles} />
-            <TextField fullWidth placeholder="Phone" sx={inputStyles} />
-          </Box>
+        <Grid size={{ xs: 12, md: 7 }}>
+          <form onSubmit={submitWithoutReset(submitOrder)}>
+            {state?.error && (
+              <Alert severity="error" sx={{ mb: 3 }}>
+                {state.error}
+              </Alert>
+            )}
 
-          
-          <Typography sx={{ fontSize: "13px", fontWeight: 800, mb: 2 }}>SHIPPING ADDRESS</Typography>
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-            <Box sx={{ display: "flex", gap: 2, flexDirection: { xs: "column", sm: "row" } }}>
-              <TextField fullWidth placeholder="First Name" sx={inputStyles} />
-              <TextField fullWidth placeholder="Last Name" sx={inputStyles} />
+            <Typography sx={{ fontSize: "13px", fontWeight: 800, mb: 2 }}>CONTACT INFO</Typography>
+            <Box sx={{ display: "flex", flexDirection: "column", gap: 2, mb: 5 }}>
+              <CheckoutField name="email" label="Email" type="email" autoComplete="email" />
+              <CheckoutField name="phone" label="Phone" type="tel" autoComplete="tel" />
             </Box>
-            
-            <Select displayEmpty defaultValue="" sx={{ ...inputStyles, "& .MuiSelect-select": { py: 1.5, fontSize: "14px", color: "#6B7280" } }}>
-              <MenuItem value="" disabled>Country</MenuItem>
-              <MenuItem value="EG">Egypt</MenuItem>
-              <MenuItem value="SA">Saudi Arabia</MenuItem>
-              <MenuItem value="AE">UAE</MenuItem>
-            </Select>
 
-            <TextField fullWidth placeholder="State / Region" sx={inputStyles} />
-            <TextField fullWidth placeholder="Address" sx={inputStyles} />
-
-            <Box sx={{ display: "flex", gap: 2, flexDirection: { xs: "column", sm: "row" } }}>
-              <TextField fullWidth placeholder="City" sx={inputStyles} />
-              <TextField fullWidth placeholder="Postal Code" sx={inputStyles} />
+            <Typography sx={{ fontSize: "13px", fontWeight: 800, mb: 2 }}>SHIPPING ADDRESS</Typography>
+            <Box sx={{ display: "flex", flexDirection: "column", gap: 2, mb: 5 }}>
+              <Box sx={{ display: "flex", gap: 2, flexDirection: { xs: "column", sm: "row" } }}>
+                <CheckoutField name="firstName" label="First Name" autoComplete="given-name" />
+                <CheckoutField name="lastName" label="Last Name" autoComplete="family-name" />
+              </Box>
+              <CheckoutField name="country" label="Country" select defaultValue="">
+                {Object.entries(shippingCountries).map(([code, name]) => (
+                  <MenuItem key={code} value={code}>
+                    {name}
+                  </MenuItem>
+                ))}
+              </CheckoutField>
+              <CheckoutField
+                name="region"
+                label="State / Region (optional)"
+                autoComplete="address-level1"
+                required={false}
+              />
+              <CheckoutField name="street" label="Address" autoComplete="street-address" />
+              <Box sx={{ display: "flex", gap: 2, flexDirection: { xs: "column", sm: "row" } }}>
+                <CheckoutField name="city" label="City" autoComplete="address-level2" />
+                <CheckoutField
+                  name="postalCode"
+                  label="Postal Code (optional)"
+                  autoComplete="postal-code"
+                  required={false}
+                />
+              </Box>
             </Box>
-          </Box>
 
-          
-          <Box sx={{ display: "flex", justifyContent: "flex-end", mt: 3 }}>
-            <Button
-              endIcon={<EastIcon />}
-              sx={{
-                backgroundColor: "#E5E7EB",
-                color: "#000",
-                fontWeight: 800,
-                fontSize: "14px",
-                borderRadius: 0,
-                px: 5,
-                py: 1.5,
-                textTransform: "none",
-                "&:hover": { backgroundColor: "#D1D5DB" },
-              }}
-            >
-              Shipping
-            </Button>
-          </Box>
+            <Typography sx={{ fontSize: "13px", fontWeight: 800, mb: 1 }}>PAYMENT</Typography>
+            <Typography sx={{ fontSize: "14px", color: "#6B7280" }}>
+              Cash on delivery. You pay when the order arrives.
+            </Typography>
 
+            <Box sx={{ display: "flex", justifyContent: "flex-end", mt: 3 }}>
+              <Button
+                type="submit"
+                disabled={isPending || cartItems.length === 0}
+                endIcon={<EastIcon />}
+                sx={{
+                  backgroundColor: "#111",
+                  color: "#fff",
+                  fontWeight: 800,
+                  fontSize: "14px",
+                  borderRadius: 0,
+                  px: 5,
+                  py: 1.5,
+                  textTransform: "none",
+                  "&:hover": { backgroundColor: "#333" },
+                  "&.Mui-disabled": { backgroundColor: "#E5E7EB", color: "#6B7280" },
+                }}
+              >
+                {isPending ? "Placing order..." : "Place order"}
+              </Button>
+            </Box>
+          </form>
         </Grid>
 
         <Grid size={{ xs: 12, md: 5 }}>

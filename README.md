@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/AbdElRahman-7/E-commerce/actions/workflows/ci.yml/badge.svg)](https://github.com/AbdElRahman-7/E-commerce/actions/workflows/ci.yml)
 
-A clothing store with an admin dashboard for managing its products. Customers browse, filter, and build a cart. Admins control the catalog. Products and accounts are stored in MongoDB.
+A clothing store with an admin dashboard for managing its products and orders. Customers browse, filter, and place orders with cash on delivery. Admins control the catalog and follow each order. Products, orders, and accounts are stored in MongoDB.
 
 **[Live demo](https://e-commerce-mocha-six-92.vercel.app)**
 
@@ -14,15 +14,19 @@ A clothing store with an admin dashboard for managing its products. Customers br
 
 ![Product Stock page in the admin dashboard](docs/screenshots/product-stock.png)
 
+![Order List page with customer details and order status](docs/screenshots/orders.png)
+
 ## Features
 
 **Store**
 - Search products and filter them by category
 - Choose a size and color, with each combination kept as its own cart line
 - Cart and wishlist saved in the browser
+- Checkout with cash on delivery, with or without an account
 
 **Admin**
 - Add, edit, delete, and search products
+- View orders, filter them by date and status, and update their status
 - Dashboard limited to admin accounts
 
 **Accounts**
@@ -43,7 +47,10 @@ A clothing store with an admin dashboard for managing its products. Customers br
 
 ## Design decisions
 
-- **The role is checked in the database before every product change.** The session cookie alone is not enough, so removing admin access takes effect immediately.
+- **The server sets the price.** Checkout ignores prices from the browser. If a price has changed, the customer sees the new total before ordering.
+- **The last item cannot be sold twice.** Checking and reducing the stock is one database operation. Cancelling an order returns its items to stock.
+- **Repeating a checkout request does not create a second order.** Each checkout has its own ID with a unique index.
+- **The role is checked in the database before every product or order change.** The session cookie alone is not enough, so removing admin access takes effect immediately.
 - **The store stays up without its database.** If MongoDB cannot be reached, visitors see sample products. The dashboard shows an error instead, because stale stock data would mislead an admin.
 - **Failed logins return one message.** The response does not reveal which email addresses are registered.
 - **Database code is tested against a real MongoDB server** in CI, not a mock.
@@ -101,7 +108,7 @@ The database tests run only when `TEST_MONGODB_URI` is set. They delete the `eco
 app/            Routes and layouts
 proxy.ts        Redirects for protected and signed-in pages
 src/
-  actions/      Server actions for accounts and products
+  actions/      Server actions for accounts, products, and orders
   features/     Store, dashboard, and authentication modules
   server/       Database models, queries, and validation
   store/        Cart and wishlist state
@@ -114,8 +121,9 @@ tests/          Unit and database tests
 
 The project is in active development. These parts are not finished yet:
 
-- [ ] Place orders from checkout and manage them in the dashboard
-- [ ] Limit repeated login attempts
+- [ ] Send order confirmation emails and show customers their past orders
+- [ ] Add online payment
+- [ ] Limit repeated login attempts and orders
 - [ ] Make the sidebar filters (size, color, and price) work
 - [ ] Replace sample data in the remaining dashboard screens
 - [ ] Add email verification and password recovery

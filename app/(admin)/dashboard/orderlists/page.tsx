@@ -1,11 +1,5 @@
-import OrderPage from '@/features/dashboard/orders/pages/OrderPage'
-import React from 'react'
+import OrderPage from "@/features/dashboard/orders/pages/OrderPage";
 
-const page = () => {
-  return <OrderPage />
-        
-
-  
+export default function Page() {
+  return <OrderPage />;
 }
-
-export default page

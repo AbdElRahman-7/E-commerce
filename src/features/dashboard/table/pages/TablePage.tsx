@@ -1,12 +1,13 @@
-"use client";
-import DealsTable from "@/shared/components/table/deals-table";
-import OrdersTable from "@/features/dashboard/orders/components/OrdersTable";
 import { Stack } from "@mui/material";
+import OrderPage from "@/features/dashboard/orders/pages/OrderPage";
+import DealsTable from "@/shared/components/table/deals-table";
 
 const TablePage = () => {
   return (
     <Stack spacing={3}>
-      <OrdersTable />
+      <div>
+        <OrderPage />
+      </div>
       <DealsTable />
     </Stack>
   );

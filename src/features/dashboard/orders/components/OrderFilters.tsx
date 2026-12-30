@@ -8,8 +8,6 @@ import RestartAltIcon from "@mui/icons-material/RestartAlt";
 type Props = {
   statusFilter: string[];
   setStatusFilter: (value: string[]) => void;
-  typeFilter: string[];
-  setTypeFilter: (value: string[]) => void;
   dateFilter: string | null;
   setDateFilter: (value: string | null) => void;
   resetFilters: () => void;
@@ -57,15 +55,6 @@ export default function OrderFilters({
         }}
       >
         <DataFilter dateFilter={dateFilter} setDateFilter={setDateFilter} />
-
-        <div
-          style={{
-            width: 1,
-            height: 60,
-            backgroundColor: "#E5E7EB",
-            borderRadius: 4,
-          }}
-        />
 
         <div
           style={{
