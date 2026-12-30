@@ -38,6 +38,9 @@ const CheckoutField = (props: TextFieldProps) => (
 );
 
 function OrderConfirmation({ number, total }: { number: string; total: number }) {
+  // The form was much taller, so the page would otherwise stay scrolled past this message.
+  useEffect(() => window.scrollTo({ top: 0 }), []);
+
   return (
     <Box role="status" sx={{ px: 2, py: { xs: 8, md: 12 }, textAlign: "center" }}>
       <Typography variant="h3" component="h1" sx={{ fontWeight: 900, mb: 2 }}>
