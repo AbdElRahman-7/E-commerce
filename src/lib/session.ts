@@ -45,3 +45,8 @@ export async function deleteSession() {
   const cookieStore = await cookies();
   cookieStore.delete("session");
 }
+
+export async function getSessionUserId() {
+  const session = await decrypt((await cookies()).get("session")?.value);
+  return typeof session?.userId === "string" ? session.userId : undefined;
+}

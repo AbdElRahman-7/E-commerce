@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { parseCheckoutForm } from "../src/server/order.validation.ts";
 import { parseProductForm, slugify } from "../src/server/product.validation.ts";
 import { parseRegistrationForm } from "../src/server/user.validation.ts";
 
@@ -49,5 +50,28 @@ test("registration normalizes the email and checks the password length", () => {
   assert.equal(result.data.email, "sara@example.com");
   for (const change of [{ name: "" }, { email: "nope" }, { password: "short" }, { password: "x".repeat(73) }]) {
     assert.equal(parseRegistrationForm(form({ ...user, ...change })).success, false);
+  }
+});
+
+test("checkout ignores prices from the browser and rejects bad details", () => {
+  const item = { productId: "shirt", size: "M", color: "#000", quantity: 2 };
+  const details = {
+    email: " Sara@Example.com ", phone: "+20 100 000-0000", firstName: "Sara", lastName: "Ali",
+    country: "EG", street: "1 Test Street", city: "Giza", checkoutId: "a".repeat(24),
+    expectedTotal: "110", items: JSON.stringify([{ ...item, price: 1 }]),
+  };
+  const result = parseCheckoutForm(form(details));
+  assert.ok(result.success);
+  assert.deepEqual(result.data.items, [item]);
+  assert.equal(result.data.customer.phone, "+201000000000");
+  assert.equal(result.data.customer.email, "sara@example.com");
+
+  const cases = [
+    { email: "nope" }, { phone: "abc" }, { firstName: "" }, { country: "toString" }, { street: "" },
+    { city: "" }, { items: "[]" }, { items: "not json" }, { checkoutId: "" }, { expectedTotal: "" },
+    ...[0, -1, 1.5, 21, "2"].map((quantity) => ({ items: JSON.stringify([{ ...item, quantity }]) })),
+  ];
+  for (const change of cases) {
+    assert.equal(parseCheckoutForm(form({ ...details, ...change })).success, false, JSON.stringify(change));
   }
 });

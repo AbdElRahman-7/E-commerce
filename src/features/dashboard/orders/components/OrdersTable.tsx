@@ -1,128 +1,110 @@
 "use client";
 import dayjs from "dayjs";
-import { styled } from "@mui/material/styles";
-import Table from "@mui/material/Table";
-import TableBody from "@mui/material/TableBody";
-import TableCell, { tableCellClasses } from "@mui/material/TableCell";
-import TableContainer from "@mui/material/TableContainer";
-import TableHead from "@mui/material/TableHead";
-import TableRow from "@mui/material/TableRow";
-import Paper from "@mui/material/Paper";
-import { orders } from "../constants/orders.data";
+import {
+  MenuItem,
+  Paper,
+  Select,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Typography,
+} from "@mui/material";
+import type { OrderSummary } from "@/server/order.repository";
+import {
+  finalOrderStatuses,
+  orderStatuses,
+  shippingCountries,
+  type OrderStatus,
+} from "@/shared/constants/orders";
 
-const StyledTableCell = styled(TableCell)(({}) => ({
-  [`&.${tableCellClasses.head}`]: {
-    backgroundColor: "#ffffff",
-    color: "#000000",
-    textTransform: "uppercase",
-  },
-  [`&.${tableCellClasses.body}`]: {
-    fontSize: 14,
-  },
-}));
+const headers = ["Order", "Customer", "Address", "Items", "Date", "Total", "Status"];
 
-const StyledTableRow = styled(TableRow)(() => ({
-  "&:last-child td, &:last-child th": {
-    border: 0,
-  },
-}));
-
-const headers = ["Id", "Name", "Address", "Date", "Type", "Status"];
-const columns = ["id", "name", "address", "date", "type", "status"] as const;
+const statusStyles: Record<OrderStatus, { backgroundColor: string; color: string }> = {
+  Processing: { backgroundColor: "#F3E8FF", color: "#7E22CE" },
+  Shipped: { backgroundColor: "#DBEAFE", color: "#1D4ED8" },
+  Completed: { backgroundColor: "#DCFCE7", color: "#166534" },
+  Cancelled: { backgroundColor: "#FEE2E2", color: "#B91C1C" },
+};
 
 type OrdersTableProps = {
-  statusFilter?: string[];
-  typeFilter?: string[];
-  dateFilter?: string | null;
+  orders: OrderSummary[];
+  disabled: boolean;
+  onStatusChange: (order: OrderSummary, status: OrderStatus) => void;
 };
 
-const getStatusStyle = (status: string) => {
-  switch (status) {
-    case "Completed":
-      return {
-        backgroundColor: "#DCFCE7",
-        color: "#16A34A",
-      };
-
-    case "Processing":
-      return {
-        backgroundColor: "#F3E8FF",
-        color: "#9333EA",
-      };
-
-    case "Rejected":
-      return {
-        backgroundColor: "#FEE2E2",
-        color: "#DC2626",
-      };
-
-    default:
-      return {
-        backgroundColor: "#F3F4F6",
-        color: "#6B7280",
-      };
-  }
-};
-
-export default function OrdersTable({
-  statusFilter = [],
-  typeFilter = [],
-  dateFilter,
-}: OrdersTableProps) {
-  const filteredRows = orders.filter((order) => {
-    const matchesStatus =
-      statusFilter.length === 0 || statusFilter.includes(order.status);
-    const matchesType =
-      typeFilter.length === 0 || typeFilter.includes(order.type);
-    const matchesDate =
-      !dateFilter || dayjs(order.date).format("YYYY-MM-DD") === dateFilter;
-
-    return matchesStatus && matchesType && matchesDate;
-  });
-
+export default function OrdersTable({ orders, disabled, onStatusChange }: OrdersTableProps) {
   return (
     <TableContainer component={Paper}>
-      <Table sx={{ minWidth: 700 }} aria-label="customized table">
+      <Table sx={{ minWidth: 900 }} aria-label="Orders">
         <TableHead>
           <TableRow>
-            {headers.map((header, index) => (
-              <StyledTableCell
-                key={header}
-                align={index === 0 ? "left" : "right"}
-              >
+            {headers.map((header) => (
+              <TableCell key={header} sx={{ textTransform: "uppercase" }}>
                 {header}
-              </StyledTableCell>
+              </TableCell>
             ))}
           </TableRow>
         </TableHead>
-
         <TableBody>
-          {filteredRows.map((row) => (
-            <StyledTableRow key={row.id}>
-              {columns.map((column) => (
-                <StyledTableCell
-                  key={column}
-                  align={column === "id" ? "left" : "right"}
-                >
-                  {column === "status" ? (
-                    <span
-                      style={{
-                        padding: "4px 12px",
-                        borderRadius: "6px",
-                        fontSize: "12px",
-                        fontWeight: 500,
-                        ...getStatusStyle(row.status),
-                      }}
-                    >
-                      {row.status}
-                    </span>
-                  ) : (
-                    row[column]
-                  )}
-                </StyledTableCell>
-              ))}
-            </StyledTableRow>
-          ))}
+          {orders.map((order) => {
+            const { customer, address } = order;
+            const fullAddress = [
+              address.street,
+              address.city,
+              address.region,
+              address.postalCode,
+              shippingCountries[address.country],
+            ];
+            return (
+              <TableRow key={order.number} sx={{ verticalAlign: "top" }}>
+                <TableCell sx={{ whiteSpace: "nowrap" }}>{order.number}</TableCell>
+                <TableCell>
+                  <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                    {customer.name}
+                  </Typography>
+                  <Typography variant="caption" component="div">{customer.phone}</Typography>
+                  <Typography variant="caption" component="div">{customer.email}</Typography>
+                </TableCell>
+                <TableCell>{fullAddress.filter(Boolean).join(", ")}</TableCell>
+                <TableCell>
+                  {order.items.map((item, index) => (
+                    <div key={index}>
+                      {item.quantity} × {item.name} ({item.size})
+                    </div>
+                  ))}
+                </TableCell>
+                <TableCell sx={{ whiteSpace: "nowrap" }}>
+                  {dayjs(order.createdAt).format("DD MMM YYYY")}
+                </TableCell>
+                <TableCell>${order.total.toFixed(2)}</TableCell>
+                <TableCell>
+                  <Select
+                    size="small"
+                    value={order.status}
+                    disabled={disabled || finalOrderStatuses.includes(order.status)}
+                    onChange={(event) => onStatusChange(order, event.target.value)}
+                    slotProps={{ input: { "aria-label": `Status of ${order.number}` } }}
+                    sx={{
+                      ...statusStyles[order.status],
+                      fontSize: 13,
+                      "& .Mui-disabled": {
+                        WebkitTextFillColor: statusStyles[order.status].color,
+                      },
+                    }}
+                  >
+                    {orderStatuses.map((status) => (
+                      <MenuItem key={status} value={status}>
+                        {status}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </TableCell>
+              </TableRow>
+            );
+          })}
         </TableBody>
       </Table>
     </TableContainer>

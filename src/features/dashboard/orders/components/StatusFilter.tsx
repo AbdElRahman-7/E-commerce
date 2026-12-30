@@ -2,7 +2,7 @@
 import theme from "@/shared/theme/theme";
 import { Button, Divider, Typography, Box } from "@mui/material";
 import { useState } from "react";
-import { orders } from "../constants/orders.data";
+import { orderStatuses } from "@/shared/constants/orders";
 import { KeyboardArrowDown } from "@mui/icons-material";
 
 export const StatusFilter = ({
@@ -13,7 +13,6 @@ export const StatusFilter = ({
   setStatusFilter: (value: string[]) => void;
 }) => {
   const [statusOpen, setStatusOpen] = useState(false);
-  const statuses = [...new Set(orders.map((order) => order.status))];
 
   const safeStatusFilter = statusFilter ?? [];
 
@@ -78,7 +77,7 @@ export const StatusFilter = ({
             </Typography>
           </Box>
 
-          {statuses.map((status) => (
+          {orderStatuses.map((status) => (
             <Button
               key={status}
               variant={safeStatusFilter.includes(status) ? "contained" : "outlined"}

@@ -1,7 +1,6 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import { SHIPPING_COST } from "../shared/constants/orders.ts";
 import type { Product } from "./wishlistSlice";
-
-export const SHIPPING_COST = 10;
 
 export interface CartItem {
   /** Identifies one line: the same product in another size or color is a separate line. */
@@ -65,9 +64,23 @@ const cartSlice = createSlice({
         item.quantity = action.payload.quantity;
       }
     },
+    updatePrices: (state, action: PayloadAction<Record<string, number>>) => {
+      for (const { product } of state.items) {
+        product.price = action.payload[product.id] ?? product.price;
+      }
+    },
+    clearCart: (state) => {
+      state.items = [];
+    },
   },
 });
 
-export const { hydrateCart, addToCart, removeFromCart, updateQuantity } =
-  cartSlice.actions;
+export const {
+  hydrateCart,
+  addToCart,
+  removeFromCart,
+  updateQuantity,
+  updatePrices,
+  clearCart,
+} = cartSlice.actions;
 export default cartSlice.reducer;
