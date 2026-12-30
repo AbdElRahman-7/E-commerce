@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { login as loginAction } from "@/actions/auth";
+import { submitWithoutReset } from "@/shared/utils/submitWithoutReset";
 import {
   Box,
   Paper,
@@ -53,7 +54,11 @@ export const Login = () => {
             Please enter your email and password to continue
           </Typography>
 
-          <Box component="form" action={formAction}>
+          <Box
+            component="form"
+            action={formAction}
+            onSubmit={submitWithoutReset(formAction)}
+          >
             <Stack spacing={3}>
               <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}>
                 <label

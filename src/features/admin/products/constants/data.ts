@@ -1,5 +1,3 @@
-import { catalog } from "./catalog";
-
 export const itemData = [
   {
     img: "/home.jpg",
@@ -10,18 +8,6 @@ export const itemData = [
     title: "black",
   },
 ];
-
-export const productsData = catalog;
-
-export const newProducts = catalog
-  .filter((product) => product.tags.includes("new"))
-  .map(({ id, name, type, price, img }) => ({
-    id,
-    title: name,
-    categories: type,
-    price,
-    img,
-  }));
 
 export const categories = [
   "NEW",

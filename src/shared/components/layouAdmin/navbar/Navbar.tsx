@@ -22,6 +22,7 @@ import { logout } from "@/actions/auth";
 type NavbarProps = {
   setOpenSidebar: React.Dispatch<React.SetStateAction<boolean>>;
   isAuthenticated: boolean;
+  isAdmin: boolean;
 };
 
 const mainmenus = [
@@ -63,7 +64,11 @@ const BackArrowIcon = () => (
   </svg>
 );
 
-export default function Navbar({ setOpenSidebar, isAuthenticated }: NavbarProps) {
+export default function Navbar({
+  setOpenSidebar,
+  isAuthenticated,
+  isAdmin,
+}: NavbarProps) {
   const router = useRouter();
   const pathname = usePathname();
   const isHomePage = pathname === "/";
@@ -274,22 +279,16 @@ export default function Navbar({ setOpenSidebar, isAuthenticated }: NavbarProps)
           >
             {isAuthenticated
               ? [
-                  <MenuItem
-                    key="profile"
-                    component={Link}
-                    href="/dashboard/settings"
-                    onClick={() => setProfileMenuAnchor(null)}
-                  >
-                    Profile
-                  </MenuItem>,
-                  <MenuItem
-                    key="account"
-                    component={Link}
-                    href="/dashboard"
-                    onClick={() => setProfileMenuAnchor(null)}
-                  >
-                    My account
-                  </MenuItem>,
+                  isAdmin && (
+                    <MenuItem
+                      key="dashboard"
+                      component={Link}
+                      href="/dashboard"
+                      onClick={() => setProfileMenuAnchor(null)}
+                    >
+                      Dashboard
+                    </MenuItem>
+                  ),
                   <MenuItem
                     key="logout"
                     onClick={() => {

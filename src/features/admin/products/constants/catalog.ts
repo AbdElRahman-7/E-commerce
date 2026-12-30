@@ -3,6 +3,7 @@ export interface CatalogProduct {
   name: string;
   type: string;
   price: number;
+  stock: number;
   img: string;
   /** Slugs used by the category links and filter chips, for example "men" or "t-shirts". */
   tags: string[];
@@ -17,6 +18,7 @@ export const catalog: CatalogProduct[] = [
     name: "Basic Slim Fit T-Shirt",
     type: "Cotton T-Shirt",
     price: 99,
+    stock: 40,
     img: "/home.jpg",
     tags: ["men", "new", "t-shirts", "best-sellers"],
     colorCode: "#F5F5DC",
@@ -27,6 +29,7 @@ export const catalog: CatalogProduct[] = [
     name: "Basic Heavy Weight T-Shirt",
     type: "Crewneck T-Shirt",
     price: 119,
+    stock: 25,
     img: "/home2.jpg",
     tags: ["men", "t-shirts", "best-sellers"],
     colorCode: "#222222",
@@ -37,6 +40,7 @@ export const catalog: CatalogProduct[] = [
     name: "Embroidered Seersucker Shirt",
     type: "Shirt",
     price: 149,
+    stock: 18,
     img: "/home.jpg",
     tags: ["women", "new", "shirts"],
     colorCode: "#F5F5DC",
@@ -47,6 +51,7 @@ export const catalog: CatalogProduct[] = [
     name: "Blurred Print T-Shirt",
     type: "Henley T-Shirt",
     price: 109,
+    stock: 30,
     img: "/home2.jpg",
     tags: ["women", "new", "t-shirts"],
     colorCode: "#222222",
@@ -57,6 +62,7 @@ export const catalog: CatalogProduct[] = [
     name: "Full Sleeve Zipper",
     type: "Jacket",
     price: 199,
+    stock: 12,
     img: "/home2.jpg",
     tags: ["men", "new", "jackets"],
     colorCode: "#222222",
@@ -66,6 +72,7 @@ export const catalog: CatalogProduct[] = [
     name: "Classic Pique Polo",
     type: "Polo Shirt",
     price: 129,
+    stock: 22,
     img: "/home.jpg",
     tags: ["men", "polo-shirts", "best-sellers"],
     colorCode: "#F5F5DC",
@@ -76,6 +83,7 @@ export const catalog: CatalogProduct[] = [
     name: "Straight Leg Jeans",
     type: "Jeans",
     price: 179,
+    stock: 16,
     img: "/home2.jpg",
     tags: ["women", "jeans"],
     colorCode: "#222222",
@@ -86,6 +94,7 @@ export const catalog: CatalogProduct[] = [
     name: "Relaxed Cotton Shorts",
     type: "Shorts",
     price: 89,
+    stock: 28,
     img: "/home.jpg",
     tags: ["women", "shorts"],
     colorCode: "#F5F5DC",
@@ -96,6 +105,7 @@ export const catalog: CatalogProduct[] = [
     name: "Kids Graphic T-Shirt",
     type: "Cotton T-Shirt",
     price: 59,
+    stock: 35,
     img: "/home.jpg",
     tags: ["kids", "new", "t-shirts"],
     colorCode: "#F5F5DC",
@@ -106,6 +116,7 @@ export const catalog: CatalogProduct[] = [
     name: "Kids Zip Jacket",
     type: "Jacket",
     price: 99,
+    stock: 14,
     img: "/home2.jpg",
     tags: ["kids", "jackets"],
     colorCode: "#222222",

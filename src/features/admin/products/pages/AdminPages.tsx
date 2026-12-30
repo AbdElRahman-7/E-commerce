@@ -9,9 +9,10 @@ import NewCollections from "../components/NewCollections";
 import NewProducts from "../components/NewProducts";
 import ProductDescription from "../components/ProductDescription";
 import WovenImageList from "../components/WovenImageList";
+import type { CatalogProduct } from "../constants/catalog";
 import { SidebarAdmin } from "@/shared/components/layouAdmin/sidebar/sidebar";
 
-const AdminPages = () => {
+const AdminPages = ({ products }: { products: CatalogProduct[] }) => {
   const [openSidebar, setOpenSidebar] = useState(false);
 
   return (
@@ -154,8 +155,8 @@ const AdminPages = () => {
           px: { xs: 1, sm: 2, md: 0 },
         }}
       >
-        <NewProducts />
-        <Collections />
+        <NewProducts products={products} />
+        <Collections products={products} />
         <ProductDescription />
         <WovenImageList />
       </Box>

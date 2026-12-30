@@ -8,7 +8,7 @@ A clothing storefront and an admin dashboard built with Next.js, React, TypeScri
 
 - Node.js 22.18 or newer
 - npm
-- A strong `SESSION_SECRET` in the environment before using login
+- A strong `SESSION_SECRET` and a `MONGODB_URI` in the environment before using accounts
 
 ## Run locally
 
@@ -46,11 +46,20 @@ Open [http://localhost:3000](http://localhost:3000). The dashboard is served at 
 - `src/features/`: dashboard and authentication feature modules
 - `src/shared/`: shared layouts, components, and constants
 - `src/store/`: cart and wishlist state, saved in the browser
+- `src/server/`: database models, queries, and validation
 - `src/lib/`: session and database utilities
+
+## Accounts and roles
+
+New accounts are customers. To make an account an admin, open the `users` collection in MongoDB and change its `role` from `customer` to `admin`, then sign in again. Admins can open the dashboard and manage products under **Product Stock**. An empty shop can be filled there with **Add sample products**.
+
+## Tests
+
+`npm test` runs the unit tests. The database tests also run when `TEST_MONGODB_URI` points to a disposable MongoDB server; CI provides one. They delete the `ecommerce_test` database.
 
 ## Current scope
 
-Storefront products and dashboard content use sample data. The cart and wishlist are saved in the browser, and checkout does not place an order yet. Authentication currently checks a demo user in a server action; account registration is not connected to persistent user storage. Do not use this demo authentication flow for real customer accounts without adding a user store, rate limiting, and account recovery.
+Products and accounts are stored in MongoDB. If the database cannot be reached, the store shows sample products. Other dashboard screens still use sample data, and checkout does not place an order yet. Before using this for real customers, add rate limiting, email verification, and account recovery.
 
 ## Project links
 

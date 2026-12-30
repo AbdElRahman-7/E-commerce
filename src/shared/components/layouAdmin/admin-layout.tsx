@@ -12,7 +12,10 @@ export default async function AdminLayout({
   const session = await decrypt(cookieStore.get("session")?.value);
 
   return (
-    <AdminWrapper isAuthenticated={Boolean(session?.userId)}>
+    <AdminWrapper
+      isAuthenticated={Boolean(session?.userId)}
+      isAdmin={session?.role === "admin"}
+    >
       {children}
     </AdminWrapper>
   );
