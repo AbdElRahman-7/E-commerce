@@ -20,10 +20,7 @@ export default function AllProducts() {
   let products = collections;
 
   if (category !== "ALL") {
-    products = products.filter(
-      (item) =>
-        item.categories?.toLowerCase() === category.toLowerCase()
-    );
+    products = products.filter((item) => item.tags.includes(category));
   }
 
   if (sortType === "low") {
@@ -127,9 +124,9 @@ export default function AllProducts() {
           }}
         >
           <ToggleButton value="ALL">(ALL)</ToggleButton>
-          <ToggleButton value="Morning Picks">Morning Picks</ToggleButton>
-          <ToggleButton value="Burgers">Burgers</ToggleButton>
-          <ToggleButton value="Desserts">Desserts</ToggleButton>
+          <ToggleButton value="men">Men</ToggleButton>
+          <ToggleButton value="women">Women</ToggleButton>
+          <ToggleButton value="kids">Kids</ToggleButton>
         </ToggleButtonGroup>
 
         <Box

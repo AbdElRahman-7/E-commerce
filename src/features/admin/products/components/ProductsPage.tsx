@@ -13,6 +13,8 @@ import Link from "next/link";
 import SearchIcon from "@mui/icons-material/Search";
 import { productsData, categories } from "../constants/data";
 import { useProductsFilter } from "../hooks/useProductsFilter";
+import { toCategorySlug } from "../utils/filterProducts";
+
 export default function ProductsAdmin() {
   const { categoryFilter, searchQuery, setSearchQuery, filteredProducts } =
     useProductsFilter(productsData);
@@ -29,7 +31,7 @@ export default function ProductsAdmin() {
           textTransform: "uppercase",
         }}
       >
-        {categoryFilter ? `${categoryFilter} PRODUCTS` : "ALL PRODUCTS"}
+        {categoryFilter ? `${categoryFilter.replaceAll("-", " ")} PRODUCTS` : "ALL PRODUCTS"}
       </Typography>
 
       <Box
@@ -70,15 +72,25 @@ export default function ProductsAdmin() {
             flex: 1,
           }}
         >
-          {categories.map((cat, index) => (
+          {categories.map((cat) => {
+            const slug = toCategorySlug(cat);
+            const isActive = categoryFilter === slug;
+
+            return (
             <Box
-              key={index}
+              key={slug}
+              component={Link}
+              href={isActive ? "/products" : `/products?category=${slug}`}
+              aria-current={isActive ? "true" : undefined}
               sx={{
-                border: "1px solid #D1D5DB",
+                color: "inherit",
+                textDecoration: "none",
+                border: "1px solid",
+                borderColor: isActive ? "#000" : "#D1D5DB",
                 px: 2,
                 py: 0.5,
                 fontSize: "11px",
-                fontWeight: cat === "NEW" ? 800 : 600,
+                fontWeight: isActive ? 800 : 600,
                 cursor: "pointer",
                 transition: "0.2s",
                 display: "flex",
@@ -90,7 +102,8 @@ export default function ProductsAdmin() {
             >
               {cat}
             </Box>
-          ))}
+            );
+          })}
         </Box>
       </Box>
 

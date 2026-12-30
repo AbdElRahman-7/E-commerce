@@ -1,5 +1,5 @@
 "use client";
-import { Box, Card, CardContent, IconButton, Typography } from "@mui/material";
+import { Box, Card, CardContent, Typography } from "@mui/material";
 import Image from "next/image";
 import React from "react";
 import AddIcon from "@mui/icons-material/Add";
@@ -7,11 +7,6 @@ import { CardProductsProps } from "@/shared/types/card";
 import Link from "next/link";
 
 export const CardProducts = ({ product }: CardProductsProps) => {
-  const formattedPrice =
-    typeof product.price === "string"
-      ? product.price.replace(/^\$+/, "")
-      : String(product.price);
-
   return (
     <Link href={`/products/${product.id}`} passHref style={{ textDecoration: 'none' }}>
         <Card
@@ -52,21 +47,17 @@ export const CardProducts = ({ product }: CardProductsProps) => {
             transform: "translateX(-50%)",
           }}
         >
-          <IconButton
-            size="small"
+          <Box
             sx={{
-              backgroundColor: "transparent",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
               width: 36,
               height: 36,
-              borderRadius: 0,
             }}
-            onClick={(e) => {
-                e.preventDefault(); 
-                console.log("Added to cart:", product.id);
-              }}
           >
             <AddIcon fontSize="small" sx={{ color: "#7f7f82" }} />
-          </IconButton>
+          </Box>
         </Box>
       </Box>
 
@@ -98,7 +89,7 @@ export const CardProducts = ({ product }: CardProductsProps) => {
             {product.title}
           </Typography>
           <Typography variant="body1" sx={{ fontWeight: 600, color: "#1A1A1A", fontSize: "12px" }}>
-            ${formattedPrice}
+            ${product.price}
           </Typography>
         </Box>
       </CardContent>

@@ -1,46 +1,66 @@
-import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { Product } from "./wishlistSlice";
+import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import type { Product } from "./wishlistSlice";
+
+export const SHIPPING_COST = 10;
 
 export interface CartItem {
+  /** Identifies one line: the same product in another size or color is a separate line. */
+  key: string;
   product: Product;
+  size: string;
+  color: string;
   quantity: number;
 }
 
-interface CartState {
+export interface CartState {
   items: CartItem[];
 }
+
+type AddToCartPayload = Pick<CartItem, "product" | "size" | "color">;
 
 const initialState: CartState = {
   items: [],
 };
 
+export const getCartItemKey = (productId: string, size: string, color: string) =>
+  [productId, size, color].join("|");
+
+export function getCartTotals(items: CartItem[]) {
+  const subtotal = items.reduce(
+    (total, item) => total + item.product.price * item.quantity,
+    0,
+  );
+  const shipping = subtotal > 0 ? SHIPPING_COST : 0;
+
+  return { subtotal, shipping, total: subtotal + shipping };
+}
+
 const cartSlice = createSlice({
   name: "cart",
   initialState,
   reducers: {
-    addToCart: (state, action: PayloadAction<Product>) => {
-      const existingItem = state.items.find(
-        (item) => item.product.id === action.payload.id,
-      );
+    hydrateCart: (state, action: PayloadAction<CartItem[]>) => {
+      state.items = action.payload;
+    },
+    addToCart: (state, action: PayloadAction<AddToCartPayload>) => {
+      const { product, size, color } = action.payload;
+      const key = getCartItemKey(product.id, size, color);
+      const existingItem = state.items.find((item) => item.key === key);
 
       if (existingItem) {
         existingItem.quantity += 1;
       } else {
-        state.items.push({ product: action.payload, quantity: 1 });
+        state.items.push({ key, product, size, color, quantity: 1 });
       }
     },
     removeFromCart: (state, action: PayloadAction<string>) => {
-      state.items = state.items.filter(
-        (item) => item.product.id !== action.payload,
-      );
+      state.items = state.items.filter((item) => item.key !== action.payload);
     },
     updateQuantity: (
       state,
-      action: PayloadAction<{ id: string; quantity: number }>,
+      action: PayloadAction<{ key: string; quantity: number }>,
     ) => {
-      const item = state.items.find(
-        (item) => item.product.id === action.payload.id,
-      );
+      const item = state.items.find((item) => item.key === action.payload.key);
       if (item && action.payload.quantity > 0) {
         item.quantity = action.payload.quantity;
       }
@@ -48,5 +68,6 @@ const cartSlice = createSlice({
   },
 });
 
-export const { addToCart, removeFromCart, updateQuantity } = cartSlice.actions;
+export const { hydrateCart, addToCart, removeFromCart, updateQuantity } =
+  cartSlice.actions;
 export default cartSlice.reducer;

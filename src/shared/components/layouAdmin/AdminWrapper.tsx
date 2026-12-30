@@ -11,8 +11,10 @@ import Footer from "./footer/Footer";
 
 export default function AdminWrapper({
   children,
+  isAuthenticated,
 }: Readonly<{
   children: React.ReactNode;
+  isAuthenticated: boolean;
 }>) {
   const [openSidebar, setOpenSidebar] = useState(false);
   const pathname = usePathname();
@@ -29,7 +31,10 @@ export default function AdminWrapper({
           width: "100%",
         }}
       >
-        <Navbar setOpenSidebar={setOpenSidebar} />
+        <Navbar
+          setOpenSidebar={setOpenSidebar}
+          isAuthenticated={isAuthenticated}
+        />
 
         <Box
           sx={{

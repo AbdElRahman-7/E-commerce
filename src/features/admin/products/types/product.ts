@@ -1,8 +1,8 @@
 interface Product {
-  id: string | number;
+  id: string;
   title: string;
   categories: string;
-  price: string;
+  price: number;
   img: string;
   variants?: number;
   description?: string;

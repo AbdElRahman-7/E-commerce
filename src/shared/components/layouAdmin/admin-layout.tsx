@@ -1,24 +1,18 @@
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
 import { decrypt } from "@/lib/session";
 import AdminWrapper from "./AdminWrapper";
 
+/** The storefront is public. The session only decides which account links to show. */
 export default async function AdminLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  
   const cookieStore = await cookies();
-  const cookie = cookieStore.get("session")?.value;
-  const session = await decrypt(cookie);
-
-  if (!session?.userId) {
-    redirect("/login");
-  }
+  const session = await decrypt(cookieStore.get("session")?.value);
 
   return (
-    <AdminWrapper>
+    <AdminWrapper isAuthenticated={Boolean(session?.userId)}>
       {children}
     </AdminWrapper>
   );

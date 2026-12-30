@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   validate:
-    name: Lint, audit, and build
+    name: Lint, test, audit, and build
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -30,6 +30,8 @@ jobs:
         run: npm ci
       - name: Run ESLint
         run: npm run lint
+      - name: Run tests
+        run: npm test
       - name: Audit dependencies
         run: npm audit --audit-level=moderate
       - name: Build application

@@ -2,9 +2,8 @@
 
 import bcrypt from "bcrypt";
 import { redirect } from "next/navigation";
-import { createSession } from "@/lib/session";
 import { revalidatePath } from "next/cache";
-import { deleteSession } from "@/lib/session";
+import { createSession, deleteSession } from "@/lib/session";
 
 const mockUser = {
   id: "1",
@@ -19,21 +18,17 @@ export async function login(_prevState: unknown, formData: FormData) {
 
   const password = String(formData.get("password") ?? "").trim();
 
-  if (email !== mockUser.email) {
-    return { error: "email is not correct" };
-  }
-
+  // Always compare the hash and return one message, so a response never reveals which emails exist.
   const isPasswordValid = await bcrypt.compare(password, mockUser.passwordHash);
 
-  if (!isPasswordValid) {
-    return { error: "password is not correct" };
+  if (email !== mockUser.email || !isPasswordValid) {
+    return { error: "Email or password is incorrect." };
   }
 
   await createSession(mockUser.id);
   redirect("/dashboard");
 }
-{
-}
+
 export async function register(_prevState: unknown, formData: FormData) {
   const name = formData.get("name") as string;
   const email = formData.get("email") as string;

@@ -4,7 +4,7 @@ import * as React from "react";
 import { Box, Typography, Button, IconButton } from "@mui/material";
 import ArrowForwardIosIcon from "@mui/icons-material/ArrowForwardIos";
 import ArrowBackIosNewIcon from "@mui/icons-material/ArrowBackIosNew";
-import { Newproducts } from "../constants/data";
+import { newProducts } from "../constants/data";
 import Link from "next/link";
 import { CardProducts } from "@/shared/components/Products/card/CardProducts";
 
@@ -52,7 +52,7 @@ export default function NewProducts() {
               fontSize: "14px",
             }}
           >
-            (50)
+            ({newProducts.length})
           </sup>
         </Typography>
 
@@ -94,7 +94,7 @@ export default function NewProducts() {
           },
         }}
       >
-        {Newproducts.map((newproduct) => (
+        {newProducts.map((newproduct) => (
           <CardProducts key={newproduct.id} product={newproduct} />
         ))}
       </Box>
